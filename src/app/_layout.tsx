@@ -1,8 +1,55 @@
-import { Stack } from "expo-router";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useFonts } from "expo-font";
+import { Drawer } from "expo-router/drawer";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
+import "react-native-reanimated";
 import { useDeviceContext } from "twrnc";
 import tw from "../lib/tailwind";
 
+SplashScreen.preventAutoHideAsync();
+
 export default function RootLayout() {
   useDeviceContext(tw);
-  return <Stack />;
+  const [loaded, error] = useFonts({
+    Inter: require("../../assets/fonts/Inter-Variable.ttf"),
+    ...Ionicons.font,
+  });
+
+  useEffect(() => {
+    if (error) throw error;
+  }, [error]);
+
+  useEffect(() => {
+    if (loaded) {
+      SplashScreen.hideAsync();
+    }
+  }, [loaded]);
+
+  if (!loaded) return null;
+
+  return (
+    <Drawer>
+      <Drawer.Screen
+        name="index"
+        options={{
+          drawerLabel: "Home",
+          title: "Home",
+        }}
+      />
+      <Drawer.Screen
+        name="test-mode"
+        options={{
+          drawerLabel: "Test Mode",
+          title: "Test Mode",
+        }}
+      />
+      <Drawer.Screen
+        name="+not-found"
+        options={{
+          drawerItemStyle: { display: "none" },
+        }}
+      />
+    </Drawer>
+  );
 }

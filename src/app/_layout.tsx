@@ -7,6 +7,8 @@ import "react-native-reanimated";
 import { useDeviceContext } from "twrnc";
 import tw from "../lib/tailwind";
 
+export { ErrorBoundary } from "expo-router";
+
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {

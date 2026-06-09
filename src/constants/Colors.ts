@@ -1,14 +1,25 @@
 export const Colors = {
-  background: "#0A0A0A",
+  background: "#0B0F14",
 
-  brand: "#6600CC", // Flexxydrive Primary (#60C)
-  brandLight: "#8A33FF", // Lighter purple for text/icons (Accessibility)
+  brand: "#6600CC", // Flexxydrive Primary
+  brandLight: "#8A33FF", // High-visibility (accessibility)
 
-  textPrimary: "#FFFFFF", // Fares, Main Titles
-  textSecondary: "#EBEBF599", // 60% opacity white (Subtitles, distances)
-  textTertiary: "#EBEBF54D", // 30% opacity (Placeholders, muted info)
+  textPrimary: "#FFFFFF", // Main Titles
+  textSecondary: "#94A3B8", // Muted slate gray (subtitles, estimated arrival times)
+  textTertiary: "#475569", // Low-priority placeholders
 
-  success: "#32D74B",
-  danger: "#FF453A",
-  warning: "#FF9F0A",
+  success: "#10B981",
+  danger: "#EF4444",
+  warning: "#F59E0B",
+
+  // --- Map Palette ---
+  mapLand: "#1E293B",
+  mapWater: "#0F1A2E",
+  mapRoad: "#3A4556",
+  mapHighway: "#4F5D6B",
+  mapRoadBorder: "#2D3748",
+  mapPark: "#1A2535",
+  mapTextPrimary: "#E2E8F0",
+  mapTextSecondary: "#94A3B8",
+  mapTextTertiary: "#64748B",
 };

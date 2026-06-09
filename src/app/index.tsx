@@ -1,10 +1,14 @@
+import { MapBackground } from "@/components/MapBackground";
 import tw from "@/lib/tailwind";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 export default function Index() {
   return (
-    <View style={tw`flex-1 items-center justify-center bg-red-500`}>
-      <Text style={tw`text-2xl font-inter`}>index</Text>
+    <View style={tw`flex-1`}>
+      <MapBackground
+        pickupCoords={{ latitude: 6.5244, longitude: 3.3792 }}
+        dropoffCoords={{ latitude: 6.5814, longitude: 3.3415 }}
+      />
     </View>
   );
 }

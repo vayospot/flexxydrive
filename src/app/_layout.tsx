@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useFonts } from "expo-font";
 import { Drawer } from "expo-router/drawer";
 import * as SplashScreen from "expo-splash-screen";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useEffect } from "react";
 import "react-native-reanimated";
 import { useDeviceContext } from "twrnc";
@@ -31,6 +32,7 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
+    <GestureHandlerRootView style={tw`flex-1`}>
     <Drawer>
       <Drawer.Screen
         name="index"
@@ -53,5 +55,6 @@ export default function RootLayout() {
         }}
       />
     </Drawer>
+    </GestureHandlerRootView>
   );
 }

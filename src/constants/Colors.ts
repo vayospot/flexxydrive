@@ -12,6 +12,8 @@ export const Colors = {
   danger: "#EF4444",
   warning: "#F59E0B",
 
+  surfaceElevated: "#1E293B",
+
   // --- Map Palette ---
   mapLand: "#1E293B",
   mapWater: "#0F1A2E",

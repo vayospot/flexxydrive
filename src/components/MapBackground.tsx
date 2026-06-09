@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from "react-native-maps";
 import tw from "../lib/tailwind";
 import { darkMapStyle } from "../utils/mapStyle";
+import { fetchRoute } from "../utils/directions";
 
 interface MapBackgroundProps {
   pickupCoords?: { latitude: number; longitude: number };
@@ -14,15 +15,46 @@ export const MapBackground = ({
   dropoffCoords,
 }: MapBackgroundProps) => {
   const mapRef = useRef<MapView>(null);
+  const [routeCoords, setRouteCoords] = useState<
+    { latitude: number; longitude: number }[]
+  >([]);
+
+  useEffect(() => {
+    if (!pickupCoords || !dropoffCoords) {
+      setRouteCoords([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    const getRoute = async () => {
+      const coords = await fetchRoute(pickupCoords, dropoffCoords);
+      if (!cancelled) {
+        setRouteCoords(coords);
+      }
+    };
+
+    getRoute();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pickupCoords, dropoffCoords]);
 
   useEffect(() => {
     if (pickupCoords && dropoffCoords && mapRef.current) {
-      mapRef.current.fitToCoordinates([pickupCoords, dropoffCoords], {
+      // Use route coordinates for fitting if available, otherwise fall back to direct points
+      const pointsToFit =
+        routeCoords.length >= 2
+          ? [routeCoords[0], routeCoords[routeCoords.length - 1]]
+          : [pickupCoords, dropoffCoords];
+
+      mapRef.current.fitToCoordinates(pointsToFit, {
         edgePadding: { top: 100, right: 50, bottom: 400, left: 50 },
         animated: true,
       });
     }
-  }, [pickupCoords, dropoffCoords]);
+  }, [pickupCoords, dropoffCoords, routeCoords]);
 
   const defaultRegion = {
     latitude: 6.5244,
@@ -30,6 +62,8 @@ export const MapBackground = ({
     latitudeDelta: 0.0922,
     longitudeDelta: 0.0421,
   };
+
+  const polylineCoords = routeCoords.length >= 2 ? routeCoords : [];
 
   return (
     <View style={tw`flex-1`}>
@@ -58,13 +92,7 @@ export const MapBackground = ({
           </Marker>
         )}
 
-        {pickupCoords && dropoffCoords && (
-          <Polyline
-            coordinates={[pickupCoords, dropoffCoords]}
-            strokeColor="#fff"
-            strokeWidth={3}
-          />
-        )}
+        {polylineCoords.length >= 2 && <Polyline coordinates={polylineCoords} strokeColor="#ffffff" strokeWidth={3} />}
       </MapView>
 
       <View style={[StyleSheet.absoluteFill, tw`pointer-events-none`]} />

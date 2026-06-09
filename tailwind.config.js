@@ -7,18 +7,29 @@ module.exports = {
         inter: ["Inter"],
       },
       colors: {
-        background: "#0A0A0A",
-
+        background: "#0B0F14",
         brand: "#6600CC",
-        "brand-light": "#8A33FF",
+        brandLight: "#8A33FF",
 
-        "text-primary": "#FFFFFF",
-        "text-secondary": "rgba(235, 235, 245, 0.6)",
-        "text-tertiary": "rgba(235, 235, 245, 0.3)",
+        textPrimary: "#FFFFFF",
+        textSecondary: "#94A3B8",
+        textTertiary: "#475569",
 
-        success: "#32D74B",
-        danger: "#FF453A",
-        warning: "#FF9F0A",
+        success: "#10B981",
+        danger: "#EF4444",
+        warning: "#F59E0B",
+
+        surfaceElevated: "#1E293B",
+
+        mapLand: "#1E293B",
+        mapWater: "#0F1A2E",
+        mapRoad: "#3A4556",
+        mapHighway: "#4F5D6B",
+        mapRoadBorder: "#2D3748",
+        mapPark: "#1A2535",
+        mapTextPrimary: "#E2E8F0",
+        mapTextSecondary: "#94A3B8",
+        mapTextTertiary: "#64748B",
       },
     },
   },

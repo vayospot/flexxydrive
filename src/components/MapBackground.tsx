@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from "react-native-maps";
+import { Colors } from "../constants/Colors";
 import tw from "../lib/tailwind";
-import { darkMapStyle } from "../utils/mapStyle";
 import { fetchRoute } from "../utils/directions";
+import { darkMapStyle } from "../utils/mapStyle";
 
 interface MapBackgroundProps {
   pickupCoords?: { latitude: number; longitude: number };
@@ -43,14 +44,13 @@ export const MapBackground = ({
 
   useEffect(() => {
     if (pickupCoords && dropoffCoords && mapRef.current) {
-      // Use route coordinates for fitting if available, otherwise fall back to direct points
       const pointsToFit =
         routeCoords.length >= 2
           ? [routeCoords[0], routeCoords[routeCoords.length - 1]]
           : [pickupCoords, dropoffCoords];
 
       mapRef.current.fitToCoordinates(pointsToFit, {
-        edgePadding: { top: 100, right: 50, bottom: 400, left: 50 },
+        edgePadding: { top: 100, right: 60, bottom: 420, left: 60 },
         animated: true,
       });
     }
@@ -75,24 +75,82 @@ export const MapBackground = ({
         initialRegion={defaultRegion}
         showsUserLocation={false}
         pitchEnabled={false}
+        rotateEnabled={false}
       >
         {pickupCoords && (
-          <Marker coordinate={pickupCoords} title="Pickup">
-            <View
-              style={tw`w-6 h-4 rounded-md bg-success border-2 border-white`}
-            />
+          <Marker coordinate={pickupCoords} anchor={{ x: 0.5, y: 0.7 }}>
+            <View style={tw`items-center justify-center`}>
+              <View
+                style={[
+                  tw`px-3 py-1.5 rounded-md mb-1.5 shadow-lg`,
+                  { backgroundColor: Colors.background },
+                ]}
+              >
+                <Text
+                  style={tw`text-[10px] font-extrabold text-mapTextPrimary tracking-widest uppercase`}
+                >
+                  PICKUP
+                </Text>
+              </View>
+              <View
+                style={tw`w-10 h-10 rounded-full bg-success/15 items-center justify-center`}
+              >
+                <View
+                  style={tw`w-6 h-6 rounded-full bg-success border-2 border-white items-center justify-center shadow-md`}
+                >
+                  <View style={tw`w-2.5 h-2.5 rounded-full bg-white`} />
+                </View>
+              </View>
+            </View>
           </Marker>
         )}
 
         {dropoffCoords && (
-          <Marker coordinate={dropoffCoords} title="Dropoff">
-            <View
-              style={tw`w-6 h-4 rounded-md bg-danger border-2 border-white`}
-            />
+          <Marker coordinate={dropoffCoords} anchor={{ x: 0.5, y: 0.7 }}>
+            <View style={tw`items-center justify-center`}>
+              <View
+                style={[
+                  tw`px-3 py-1.5 rounded-md mb-1.5 shadow-lg`,
+                  { backgroundColor: Colors.background },
+                ]}
+              >
+                <Text
+                  style={tw`text-[10px] font-extrabold text-mapTextPrimary tracking-widest uppercase`}
+                >
+                  DROP
+                </Text>
+              </View>
+              <View
+                style={tw`w-10 h-10 rounded-full bg-brand/15 items-center justify-center`}
+              >
+                <View
+                  style={tw`w-6 h-6 rounded-full bg-brandLight border-2 border-white items-center justify-center shadow-md`}
+                >
+                  <View style={tw`w-2.5 h-2.5 rounded-full bg-white`} />
+                </View>
+              </View>
+            </View>
           </Marker>
         )}
 
-        {polylineCoords.length >= 2 && <Polyline coordinates={polylineCoords} strokeColor="#ffffff" strokeWidth={3} />}
+        {polylineCoords.length >= 2 && (
+          <>
+            <Polyline
+              coordinates={polylineCoords}
+              strokeColor="rgba(138, 51, 255, 0.35)"
+              strokeWidth={7}
+              lineCap="round"
+              lineJoin="round"
+            />
+            <Polyline
+              coordinates={polylineCoords}
+              strokeColor="#FFFFFF"
+              strokeWidth={3}
+              lineCap="round"
+              lineJoin="round"
+            />
+          </>
+        )}
       </MapView>
 
       <View style={[StyleSheet.absoluteFill, tw`pointer-events-none`]} />

@@ -1,35 +1,45 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Haptics from "expo-haptics";
+import { useEffect, useState } from "react";
 import { Platform, Text, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
+  Easing,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
   withSpring,
+  withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { Colors } from "../../constants/Colors";
 import tw from "../../lib/tailwind";
 
-const BUTTON_WIDTH = 320;
 const BUTTON_HEIGHT = 64;
-const HANDLE_SIZE = 56;
-const SWIPE_THRESHOLD = BUTTON_WIDTH - HANDLE_SIZE - 8;
+const HANDLE_SIZE = 54;
 
 interface SwipeButtonProps {
   onAccept: () => void;
 }
 
 export const SwipeButton = ({ onAccept }: SwipeButtonProps) => {
+  const [containerWidth, setContainerWidth] = useState(0);
   const translateX = useSharedValue(0);
   const accepted = useSharedValue(false);
 
-  const triggerHaptic = () => {
+  // Track haptic tick states across worklets
+  const nextTickThreshold = useSharedValue(0.25);
+
+  const swipeThreshold =
+    containerWidth > 0 ? containerWidth - HANDLE_SIZE - 10 : 250;
+
+  const triggerLightHaptic = () => {
     if (Platform.OS === "ios") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
   };
 
-  const triggerSuccess = () => {
+  const triggerSuccessHaptic = () => {
     if (Platform.OS === "ios") {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
@@ -37,29 +47,51 @@ export const SwipeButton = ({ onAccept }: SwipeButtonProps) => {
 
   const pan = Gesture.Pan()
     .onUpdate((event) => {
-      if (accepted.value) return;
-      translateX.value = Math.max(
+      if (accepted.value || containerWidth === 0) return;
+
+      const rawTranslate = Math.max(
         0,
-        Math.min(event.translationX, SWIPE_THRESHOLD),
+        Math.min(event.translationX, swipeThreshold),
       );
+      translateX.value = rawTranslate;
+
+      const progress = rawTranslate / swipeThreshold;
+
+      // Haptic triggers at sliding increments (25%, 50%, 75%)
+      if (
+        progress > nextTickThreshold.value &&
+        nextTickThreshold.value <= 0.75
+      ) {
+        scheduleOnRN(triggerLightHaptic);
+        nextTickThreshold.value += 0.25;
+      } else if (
+        progress < nextTickThreshold.value - 0.25 &&
+        nextTickThreshold.value > 0.25
+      ) {
+        scheduleOnRN(triggerLightHaptic);
+        nextTickThreshold.value -= 0.25;
+      }
     })
     .onEnd(() => {
       if (accepted.value) return;
 
-      if (translateX.value > SWIPE_THRESHOLD - 20) {
+      // Reset threshold markers
+      nextTickThreshold.value = 0.25;
+
+      if (translateX.value > swipeThreshold - 24) {
         accepted.value = true;
-        translateX.value = withSpring(SWIPE_THRESHOLD, {
+        translateX.value = withSpring(swipeThreshold, {
           damping: 30,
           stiffness: 400,
         });
-        scheduleOnRN(triggerSuccess);
+        scheduleOnRN(triggerSuccessHaptic);
         scheduleOnRN(onAccept);
       } else {
         translateX.value = withSpring(0, {
-          damping: 20,
-          stiffness: 300,
+          damping: 22,
+          stiffness: 350,
         });
-        scheduleOnRN(triggerHaptic);
+        scheduleOnRN(triggerLightHaptic);
       }
     });
 
@@ -71,35 +103,60 @@ export const SwipeButton = ({ onAccept }: SwipeButtonProps) => {
     width: translateX.value + HANDLE_SIZE,
   }));
 
+  const textOpacity = useSharedValue(0.4);
+  useEffect(() => {
+    textOpacity.value = withRepeat(
+      withTiming(1, { duration: 1200, easing: Easing.bezier(0.25, 1, 0.5, 1) }),
+      -1,
+      true,
+    );
+  }, []);
+
+  const animatedTextStyle = useAnimatedStyle(() => ({
+    opacity: textOpacity.value,
+  }));
+
   return (
     <View
-      style={tw.style(
-        `rounded-full overflow-hidden justify-center w-[${BUTTON_WIDTH}px] h-16`,
-        { backgroundColor: Colors.background },
-      )}
+      onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
+      style={[
+        tw`w-full rounded-2xl overflow-hidden justify-center relative border border-slate-800/80 shadow-inner`,
+        { backgroundColor: Colors.background, height: BUTTON_HEIGHT },
+      ]}
     >
+      {/* Background tracking color */}
       <Animated.View
         style={[
-          tw`absolute left-0 top-0 bottom-0 rounded-full`,
+          tw`absolute left-0 top-0 bottom-0 right-0 rounded-2xl`,
           { backgroundColor: Colors.success },
           progressStyle,
         ]}
       />
 
-      <Text
-        style={tw`text-center font-bold text-[15px] tracking-widest z-10 text-textPrimary`}
+      <Animated.View
+        style={[tw`self-center z-10 flex-row items-center`, animatedTextStyle]}
       >
-        SWIPE TO ACCEPT
-      </Text>
+        <Text
+          style={tw`text-center font-extrabold text-[14px] tracking-widest text-textPrimary uppercase mr-1`}
+        >
+          Swipe to Accept
+        </Text>
+        <Text style={tw`text-textPrimary/80 text-sm font-semibold`}>››</Text>
+      </Animated.View>
 
       <GestureDetector gesture={pan}>
         <Animated.View
           style={[
-            tw`absolute left-1 w-14 h-14 rounded-full items-center justify-center bg-white shadow-md z-20`,
+            tw`absolute left-1.5 rounded-xl items-center justify-center bg-white shadow-xl z-20`,
+            { width: HANDLE_SIZE, height: HANDLE_SIZE },
             handleStyle,
           ]}
         >
-          <Text style={tw`text-success text-2xl font-bold`}>›</Text>
+          <Ionicons
+            name="chevron-forward-outline"
+            size={24}
+            color={Colors.success}
+          />
         </Animated.View>
       </GestureDetector>
     </View>

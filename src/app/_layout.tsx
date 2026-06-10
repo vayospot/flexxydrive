@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useFonts } from "expo-font";
 import { Drawer } from "expo-router/drawer";
 import * as SplashScreen from "expo-splash-screen";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useEffect } from "react";
 import "react-native-reanimated";
@@ -33,28 +34,30 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={tw`flex-1`}>
-    <Drawer>
-      <Drawer.Screen
-        name="index"
-        options={{
-          drawerLabel: "Home",
-          title: "Home",
-        }}
-      />
-      <Drawer.Screen
-        name="test-mode"
-        options={{
-          drawerLabel: "Test Mode",
-          title: "Test Mode",
-        }}
-      />
-      <Drawer.Screen
-        name="+not-found"
-        options={{
-          drawerItemStyle: { display: "none" },
-        }}
-      />
-    </Drawer>
+      <BottomSheetModalProvider>
+        <Drawer>
+          <Drawer.Screen
+            name="index"
+            options={{
+              drawerLabel: "Home",
+              title: "Home",
+            }}
+          />
+          <Drawer.Screen
+            name="test-mode"
+            options={{
+              drawerLabel: "Test Mode",
+              title: "Test Mode",
+            }}
+          />
+          <Drawer.Screen
+            name="+not-found"
+            options={{
+              drawerItemStyle: { display: "none" },
+            }}
+          />
+        </Drawer>
+      </BottomSheetModalProvider>
     </GestureHandlerRootView>
   );
 }

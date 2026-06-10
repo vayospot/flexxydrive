@@ -13,3 +13,10 @@ export interface RideRequestPayload {
   fare: number;
   currency: string;
 }
+
+export interface CounterOfferPayload {
+  rideId: string;
+  originalFare: number;
+  counterFare: number;
+  note?: string;
+}

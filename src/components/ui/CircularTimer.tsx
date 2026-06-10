@@ -16,8 +16,8 @@ import tw from "../../lib/tailwind";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-const RADIUS = 20;
-const STROKE = 4;
+const RADIUS = 22;
+const STROKE = 4.5;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const SIZE = (RADIUS + STROKE) * 2;
 
@@ -49,7 +49,7 @@ export const CircularTimer = ({ duration, onExpire }: CircularTimerProps) => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           }
           pulseScale.value = withSequence(
-            withTiming(1.2, { duration: 150 }),
+            withTiming(1.3, { duration: 150 }),
             withTiming(1, { duration: 150 }),
           );
         }
@@ -74,16 +74,20 @@ export const CircularTimer = ({ duration, onExpire }: CircularTimerProps) => {
   }));
 
   return (
-    <Animated.View style={[tw`items-center justify-center`, containerStyle]}>
+    <Animated.View
+      style={[tw`items-center justify-center shadow-lg`, containerStyle]}
+    >
       <Svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
+        {/* Background track circle */}
         <Circle
           cx={SIZE / 2}
           cy={SIZE / 2}
           r={RADIUS}
-          stroke={Colors.mapLand}
+          stroke="rgba(30, 41, 59, 0.6)"
           strokeWidth={STROKE}
           fill="transparent"
         />
+        {/* Foreground dynamic running circle */}
         <AnimatedCircle
           cx={SIZE / 2}
           cy={SIZE / 2}
@@ -98,7 +102,7 @@ export const CircularTimer = ({ duration, onExpire }: CircularTimerProps) => {
       </Svg>
       <View style={tw`absolute`}>
         <Text
-          style={tw.style(`font-bold text-sm`, {
+          style={tw.style(`font-extrabold text-[15px]`, {
             color: timeLeft <= 5 ? Colors.danger : Colors.textPrimary,
           })}
         >

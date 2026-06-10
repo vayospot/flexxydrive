@@ -2,7 +2,11 @@ import { MapBackground } from "@/components/MapBackground";
 import { CounterOfferSheet } from "@/features/ride-takeover/CounterOfferSheet";
 import { RideTakeoverSheet } from "@/features/ride-takeover/RideTakeoverSheet";
 import tw from "@/lib/tailwind";
-import { RideStore } from "@/services/rideSimulationService";
+import {
+  RideStore,
+  getPersistedRide,
+  removePersistedRide,
+} from "@/services/rideSimulationService";
 import { CounterOfferPayload, RideRequestPayload } from "@/types/ride.types";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -17,23 +21,44 @@ export default function Index() {
   const [counterOfferVisible, setCounterOfferVisible] = useState(false);
 
   useEffect(() => {
+    console.log("[Index] incomingRideId param:", incomingRideId);
+
     if (incomingRideId) {
-      // Fetch the dynamically generated ride from the Memory Store
-      const storedRide = RideStore.getRide();
+      // Try memory store first
+      let storedRide = RideStore.getRide();
 
       if (storedRide && storedRide.id === incomingRideId) {
+        console.log("[Index] Found ride in memory:", storedRide.id);
         setRide(storedRide);
         setSheetVisible(true);
+        router.setParams({ incomingRideId: "" });
+        return;
       }
 
-      // Clean the URL param so it doesn't re-trigger
-      router.setParams({ incomingRideId: "" });
+      // Try AsyncStorage
+      const loadFromStorage = async () => {
+        console.log(
+          "[Index] Checking AsyncStorage for rideId:",
+          incomingRideId,
+        );
+        const persistedRide = await getPersistedRide(incomingRideId);
+        if (persistedRide) {
+          console.log("[Index] Found ride in AsyncStorage:", persistedRide.id);
+          setRide(persistedRide);
+          setSheetVisible(true);
+          await removePersistedRide(incomingRideId);
+        } else {
+          console.warn("[Index] No ride found for ID:", incomingRideId);
+        }
+        router.setParams({ incomingRideId: "" });
+      };
+
+      loadFromStorage();
     }
   }, [incomingRideId]);
 
   const handleAccept = () => setSheetVisible(false);
   const handleDecline = () => setSheetVisible(false);
-
   const handleCounterOffer = () => setCounterOfferVisible(true);
   const handleCounterOfferDismiss = () => setCounterOfferVisible(false);
 

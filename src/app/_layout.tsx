@@ -59,12 +59,12 @@ export default function RootLayout() {
   }, [loaded]);
 
   useEffect(() => {
-    // Triggered when app is OPEN (Foreground)
-    const foregroundSub = Notifications.addNotificationReceivedListener(
-      (notification) => {
-        const rideId = notification.request.content.data?.rideId;
+    // Triggered when user TAPS the banner (Background deep-link)
+    const backgroundSub = Notifications.addNotificationResponseReceivedListener(
+      (response) => {
+        const rideId = response.notification.request.content.data?.rideId;
+        console.log("[Notification] Response received, rideId:", rideId);
         if (rideId) {
-          // Instantly switch to the Map screen and pass the ID
           router.navigate({
             pathname: "/",
             params: { incomingRideId: String(rideId) },
@@ -73,10 +73,38 @@ export default function RootLayout() {
       },
     );
 
-    // Triggered when user TAPS the banner (Background deep-link)
-    const backgroundSub = Notifications.addNotificationResponseReceivedListener(
-      (response) => {
+    // Handle cold start
+    const handleColdStart = () => {
+      const response = Notifications.getLastNotificationResponse();
+      if (response) {
         const rideId = response.notification.request.content.data?.rideId;
+        console.log("[Notification] Cold start notification, rideId:", rideId);
+        if (rideId && loaded) {
+          setTimeout(() => {
+            router.navigate({
+              pathname: "/",
+              params: { incomingRideId: String(rideId) },
+            });
+          }, 100);
+        }
+      }
+    };
+
+    if (loaded) {
+      handleColdStart();
+    }
+
+    return () => {
+      backgroundSub.remove();
+    };
+  }, [loaded, router]);
+
+  // Foreground notification listener
+  useEffect(() => {
+    const foregroundSub = Notifications.addNotificationReceivedListener(
+      (notification) => {
+        const rideId = notification.request.content.data?.rideId;
+        console.log("[Notification] Foreground received, rideId:", rideId);
         if (rideId) {
           router.navigate({
             pathname: "/",
@@ -88,9 +116,8 @@ export default function RootLayout() {
 
     return () => {
       foregroundSub.remove();
-      backgroundSub.remove();
     };
-  }, []);
+  }, [router]);
 
   if (!loaded) return null;
 

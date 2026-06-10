@@ -1,5 +1,5 @@
 import * as Haptics from "expo-haptics";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Platform, Text, View } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -30,18 +30,15 @@ export const CircularTimer = ({ duration, onExpire }: CircularTimerProps) => {
   const [timeLeft, setTimeLeft] = useState(duration);
   const progress = useSharedValue(1);
   const pulseScale = useSharedValue(1);
+  const expiredRef = useRef(false);
 
   useEffect(() => {
-    progress.value = withTiming(0, {
-      duration: duration * 1000,
-      easing: Easing.linear,
-    });
+    if (duration <= 0) return;
 
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           clearInterval(interval);
-          onExpire();
           return 0;
         }
         if (prev <= 6) {
@@ -57,12 +54,26 @@ export const CircularTimer = ({ duration, onExpire }: CircularTimerProps) => {
       });
     }, 1000);
 
+    progress.value = withTiming(0, {
+      duration: duration * 1000,
+      easing: Easing.linear,
+    });
+
     return () => {
       clearInterval(interval);
       cancelAnimation(progress);
       cancelAnimation(pulseScale);
     };
-  }, []);
+  }, [duration]);
+
+  useEffect(() => {
+    if (timeLeft === 0 && !expiredRef.current) {
+      expiredRef.current = true;
+      setTimeout(() => {
+        onExpire();
+      }, 0);
+    }
+  }, [timeLeft, onExpire]);
 
   const animatedProps = useAnimatedProps(() => ({
     strokeDashoffset: CIRCUMFERENCE * (1 - progress.value),

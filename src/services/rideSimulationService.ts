@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RideRequestPayload } from "../types/ride.types";
 import { PRESETS } from "./mockRide";
 
@@ -121,5 +122,46 @@ export async function generateDynamicRide(): Promise<RideRequestPayload> {
 
   RideStore.setRide(ridePayload);
 
+  try {
+    await AsyncStorage.setItem(
+      `ride_${ridePayload.id}`,
+      JSON.stringify(ridePayload),
+    );
+    await AsyncStorage.setItem("latest_ride_id", ridePayload.id);
+    console.log(`[RideSim] Saved ride ${ridePayload.id} to AsyncStorage`);
+  } catch (e) {
+    console.warn("Failed to persist ride to AsyncStorage", e);
+  }
+
   return ridePayload;
+}
+
+export async function getPersistedRide(
+  rideId: string,
+): Promise<RideRequestPayload | null> {
+  try {
+    const data = await AsyncStorage.getItem(`ride_${rideId}`);
+    if (data) {
+      console.log(`[RideSim] Loaded ride ${rideId} from AsyncStorage`);
+      return JSON.parse(data) as RideRequestPayload;
+    }
+    console.log(`[RideSim] No persisted ride found for ${rideId}`);
+    return null;
+  } catch (e) {
+    console.warn("Failed to load ride from AsyncStorage", e);
+    return null;
+  }
+}
+
+export async function removePersistedRide(rideId: string) {
+  try {
+    await AsyncStorage.removeItem(`ride_${rideId}`);
+    const latestId = await AsyncStorage.getItem("latest_ride_id");
+    if (latestId === rideId) {
+      await AsyncStorage.removeItem("latest_ride_id");
+    }
+    console.log(`[RideSim] Removed ride ${rideId} from AsyncStorage`);
+  } catch (e) {
+    console.warn("Failed to remove ride from AsyncStorage", e);
+  }
 }

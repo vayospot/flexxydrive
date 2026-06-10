@@ -16,6 +16,7 @@ export const MapBackground = ({
   dropoffCoords,
 }: MapBackgroundProps) => {
   const mapRef = useRef<MapView>(null);
+  const [isMapReady, setIsMapReady] = useState(false);
   const [routeCoords, setRouteCoords] = useState<
     { latitude: number; longitude: number }[]
   >([]);
@@ -43,7 +44,7 @@ export const MapBackground = ({
   }, [pickupCoords, dropoffCoords]);
 
   useEffect(() => {
-    if (pickupCoords && dropoffCoords && mapRef.current) {
+    if (isMapReady && pickupCoords && dropoffCoords && mapRef.current) {
       const pointsToFit =
         routeCoords.length >= 2
           ? [routeCoords[0], routeCoords[routeCoords.length - 1]]
@@ -54,7 +55,7 @@ export const MapBackground = ({
         animated: true,
       });
     }
-  }, [pickupCoords, dropoffCoords, routeCoords]);
+  }, [isMapReady, pickupCoords, dropoffCoords, routeCoords]);
 
   const defaultRegion = {
     latitude: 6.5244,
@@ -71,11 +72,17 @@ export const MapBackground = ({
         ref={mapRef}
         provider={PROVIDER_GOOGLE}
         style={StyleSheet.absoluteFill}
-        customMapStyle={darkMapStyle}
+        customMapStyle={isMapReady ? darkMapStyle : undefined}
+        userInterfaceStyle="dark"
         initialRegion={defaultRegion}
         showsUserLocation={false}
         pitchEnabled={false}
         rotateEnabled={false}
+        showsPointsOfInterests={false}
+        showsBuildings={false}
+        showsIndoors={false}
+        showsCompass={false}
+        onMapReady={() => setIsMapReady(true)}
       >
         {pickupCoords && (
           <Marker coordinate={pickupCoords} anchor={{ x: 0.5, y: 0.7 }}>

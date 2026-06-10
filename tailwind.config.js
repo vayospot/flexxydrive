@@ -19,7 +19,7 @@ module.exports = {
         danger: "#EF4444",
         warning: "#F59E0B",
 
-        surfaceElevated: "#1E293B",
+        surfaceElevated: "#FFFFFF0F",
 
         mapLand: "#1E293B",
         mapWater: "#0F1A2E",

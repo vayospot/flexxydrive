@@ -74,6 +74,7 @@ export default function RootLayout() {
     );
 
     // Handle cold start
+    // NOTE: Notifications.getLastNotificationResponse() is deprecated. Use getLastNotificationResponse instead.
     const handleColdStart = () => {
       const response = Notifications.getLastNotificationResponse();
       if (response) {

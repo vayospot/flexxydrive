@@ -21,8 +21,13 @@ export const MapBackground = ({
     { latitude: number; longitude: number }[]
   >([]);
 
+  const pickupLat = pickupCoords?.latitude;
+  const pickupLng = pickupCoords?.longitude;
+  const dropoffLat = dropoffCoords?.latitude;
+  const dropoffLng = dropoffCoords?.longitude;
+
   useEffect(() => {
-    if (!pickupCoords || !dropoffCoords) {
+    if (!pickupLat || !pickupLng || !dropoffLat || !dropoffLng) {
       setRouteCoords([]);
       return;
     }
@@ -30,7 +35,10 @@ export const MapBackground = ({
     let cancelled = false;
 
     const getRoute = async () => {
-      const coords = await fetchRoute(pickupCoords, dropoffCoords);
+      const coords = await fetchRoute(
+        { latitude: pickupLat, longitude: pickupLng },
+        { latitude: dropoffLat, longitude: dropoffLng },
+      );
       if (!cancelled) {
         setRouteCoords(coords);
       }
@@ -41,21 +49,24 @@ export const MapBackground = ({
     return () => {
       cancelled = true;
     };
-  }, [pickupCoords, dropoffCoords]);
+  }, [pickupLat, pickupLng, dropoffLat, dropoffLng]);
 
   useEffect(() => {
-    if (isMapReady && pickupCoords && dropoffCoords && mapRef.current) {
+    if (isMapReady && pickupLat && dropoffLat && mapRef.current) {
       const pointsToFit =
         routeCoords.length >= 2
           ? [routeCoords[0], routeCoords[routeCoords.length - 1]]
-          : [pickupCoords, dropoffCoords];
+          : [
+              { latitude: pickupLat, longitude: pickupLng! },
+              { latitude: dropoffLat, longitude: dropoffLng! },
+            ];
 
       mapRef.current.fitToCoordinates(pointsToFit, {
         edgePadding: { top: 100, right: 60, bottom: 420, left: 60 },
         animated: true,
       });
     }
-  }, [isMapReady, pickupCoords, dropoffCoords, routeCoords]);
+  }, [isMapReady, pickupLat, pickupLng, dropoffLat, dropoffLng, routeCoords]);
 
   const defaultRegion = {
     latitude: 6.5244,
@@ -159,8 +170,6 @@ export const MapBackground = ({
           </>
         )}
       </MapView>
-
-      <View style={[StyleSheet.absoluteFill, tw`pointer-events-none`]} />
     </View>
   );
 };

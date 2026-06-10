@@ -76,11 +76,12 @@ export const RideTakeoverSheet = ({
           </View>
 
           <View style={tw`flex-row items-center gap-3.5`}>
-            <CircularTimer duration={20} onExpire={onDecline} />
+            <CircularTimer duration={15} onExpire={onDecline} />
 
             <TouchableOpacity
               onPress={onDecline}
               activeOpacity={0.7}
+              accessibilityLabel="Decline Ride Request"
               style={[
                 tw`p-2.5 rounded-full border border-slate-800/80`,
                 { backgroundColor: Colors.surfaceElevated },

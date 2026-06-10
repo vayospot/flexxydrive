@@ -1,10 +1,23 @@
+<p align="center">
+  <a href="https://youtu.be/9agtjb2kx98" target="_blank">
+    <img src="https://img.youtube.com/vi/9agtjb2kx98/maxresdefault.jpg" alt="FlexxyDrive Ride Takeover Demo Video" width="100%" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://youtu.be/9agtjb2kx98" target="_blank">
+    <b>▶ Watch the Live Demo →</b>
+  </a>
+</p>
+
+---
+
 # FlexxyDrive Ride Request
 
 A full-screen Ride Request Takeover system built with **React Native**, **Expo (Managed Workflow)**, and **TypeScript**.
 
 Developed to maximize driver acceptance rates by replacing complex text interfaces with an immediate, tactile-focused interaction layer.
 
----
 
 ## Key Features
 

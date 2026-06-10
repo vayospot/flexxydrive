@@ -8,7 +8,6 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
-  withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -80,16 +79,13 @@ export const SwipeButton = ({ onAccept }: SwipeButtonProps) => {
 
       if (translateX.value > swipeThreshold - 24) {
         accepted.value = true;
-        translateX.value = withSpring(swipeThreshold, {
-          damping: 30,
-          stiffness: 400,
-        });
+        translateX.value = withTiming(swipeThreshold, { duration: 200 });
         scheduleOnRN(triggerSuccessHaptic);
         scheduleOnRN(onAccept);
       } else {
-        translateX.value = withSpring(0, {
-          damping: 22,
-          stiffness: 350,
+        translateX.value = withTiming(0, {
+          duration: 250,
+          easing: Easing.out(Easing.ease),
         });
         scheduleOnRN(triggerLightHaptic);
       }
@@ -120,8 +116,8 @@ export const SwipeButton = ({ onAccept }: SwipeButtonProps) => {
     <View
       onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
       style={[
-        tw`w-full rounded-2xl overflow-hidden justify-center relative border border-slate-800/80 shadow-inner`,
-        { backgroundColor: Colors.background, height: BUTTON_HEIGHT },
+        tw`w-full rounded-2xl overflow-hidden justify-center relative border border-slate-800/80 shadow-inner bg-success/30`,
+        { height: BUTTON_HEIGHT },
       ]}
     >
       {/* Background tracking color */}

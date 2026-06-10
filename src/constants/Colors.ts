@@ -1,6 +1,10 @@
 export const Colors = {
   background: "#0B0F14",
 
+  surface: "#1C1C1E",
+  border: "#38383A",
+  surfaceElevated: "#FFFFFF0F",
+
   brand: "#6600CC", // Flexxydrive Primary
   brandLight: "#8A33FF", // High-visibility (accessibility)
 
@@ -11,8 +15,6 @@ export const Colors = {
   success: "#10B981",
   danger: "#EF4444",
   warning: "#F59E0B",
-
-  surfaceElevated: "#FFFFFF0F",
 
   // --- Map Palette ---
   mapLand: "#1E293B",

@@ -76,7 +76,7 @@ export const RideTakeoverSheet = ({
           </View>
 
           <View style={tw`flex-row items-center gap-3.5`}>
-            <CircularTimer duration={15} onExpire={onDecline} />
+            <CircularTimer duration={20} onExpire={onDecline} />
 
             <TouchableOpacity
               onPress={onDecline}
@@ -166,45 +166,43 @@ export const RideTakeoverSheet = ({
           </View>
         </View>
 
-        {/* TRIP METRIC INFO CARDS */}
-        <View
-          style={[
-            tw`flex-row justify-between items-center rounded-2xl p-4.5 mb-8 border border-slate-800/40`,
-            { backgroundColor: Colors.surfaceElevated },
-          ]}
-        >
-          <View
-            style={tw`flex-1 flex-row items-center justify-center border-r border-slate-800/60 pr-2`}
-          >
-            <Ionicons name="car-outline" size={20} color={Colors.success} />
-            <View style={tw`ml-3`}>
-              <Text
-                style={tw`text-[10px] text-textSecondary uppercase tracking-wider font-extrabold`}
-              >
-                Pickup
-              </Text>
-              <Text style={tw`text-sm font-bold text-textPrimary mt-0.5`}>
-                {ride.pickup.distanceKm} km · {ride.pickup.etaMinutes}m
+        {/* TRIP METRIC INFO */}
+        <View style={tw`mb-6 px-6`}>
+          {/* Pickup row */}
+          <View style={tw`flex-row items-center justify-between py-3`}>
+            <View style={tw`flex-row items-center flex-shrink`}>
+              <Ionicons
+                name="car-outline"
+                size={18}
+                color={Colors.textPrimary}
+              />
+              <Text style={tw`ml-3 text-sm text-textPrimary font-medium`}>
+                Pickup Distance
               </Text>
             </View>
+            <Text style={tw`text-sm font-semibold text-textPrimary`}>
+              {ride.pickup.distanceKm} km · {ride.pickup.etaMinutes}m
+            </Text>
           </View>
 
-          <View style={tw`flex-1 flex-row items-center justify-center pl-4`}>
-            <Ionicons
-              name="navigate-outline"
-              size={20}
-              color={Colors.brandLight}
-            />
-            <View style={tw`ml-3`}>
-              <Text
-                style={tw`text-[10px] text-textSecondary uppercase tracking-wider font-extrabold`}
-              >
-                Trip Dist.
-              </Text>
-              <Text style={tw`text-sm font-bold text-textPrimary mt-0.5`}>
-                {ride.dropoff.distanceKm} km · {ride.dropoff.etaMinutes}m
+          {/* Divider */}
+          <View style={tw`h-px bg-slate-700/60 mx-1`} />
+
+          {/* Trip Dist. row */}
+          <View style={tw`flex-row items-center justify-between py-3`}>
+            <View style={tw`flex-row items-center flex-shrink`}>
+              <Ionicons
+                name="navigate-outline"
+                size={18}
+                color={Colors.textPrimary}
+              />
+              <Text style={tw`ml-3 text-sm text-textPrimary font-medium`}>
+                Trip Distance
               </Text>
             </View>
+            <Text style={tw`text-sm font-semibold text-textPrimary`}>
+              {ride.dropoff.distanceKm} km · {ride.dropoff.etaMinutes}m
+            </Text>
           </View>
         </View>
 

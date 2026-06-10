@@ -1,20 +1,47 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { useFonts } from "expo-font";
+import * as Notifications from "expo-notifications";
+import { useNavigation, useRouter } from "expo-router";
 import { Drawer } from "expo-router/drawer";
 import * as SplashScreen from "expo-splash-screen";
-import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useEffect } from "react";
+import { TouchableOpacity, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 import { useDeviceContext } from "twrnc";
+import { Colors } from "../constants/Colors";
 import tw from "../lib/tailwind";
+import { setupNotifications } from "../services/notificationService";
 
 export { ErrorBoundary } from "expo-router";
 
 SplashScreen.preventAutoHideAsync();
 
+function HeaderMenuButton() {
+  const navigation = useNavigation();
+
+  return (
+    <TouchableOpacity
+      activeOpacity={0.7}
+      onPress={() => navigation.dispatch({ type: "OPEN_DRAWER" })}
+      style={tw`ml-4`}
+    >
+      <View
+        style={[
+          tw`rounded-full p-2`,
+          { backgroundColor: `${Colors.background}` },
+        ]}
+      >
+        <Ionicons name="menu" size={24} color={Colors.textPrimary} />
+      </View>
+    </TouchableOpacity>
+  );
+}
+
 export default function RootLayout() {
   useDeviceContext(tw);
+  const router = useRouter();
   const [loaded, error] = useFonts({
     Inter: require("../../assets/fonts/Inter-Variable.ttf"),
     ...Ionicons.font,
@@ -27,34 +54,70 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded) {
       SplashScreen.hideAsync();
+      setupNotifications(); // Request permissions on boot
     }
   }, [loaded]);
+
+  useEffect(() => {
+    // Triggered when app is OPEN (Foreground)
+    const foregroundSub = Notifications.addNotificationReceivedListener(
+      (notification) => {
+        const rideId = notification.request.content.data?.rideId;
+        if (rideId) {
+          // Instantly switch to the Map screen and pass the ID
+          router.navigate({
+            pathname: "/",
+            params: { incomingRideId: String(rideId) },
+          });
+        }
+      },
+    );
+
+    // Triggered when user TAPS the banner (Background deep-link)
+    const backgroundSub = Notifications.addNotificationResponseReceivedListener(
+      (response) => {
+        const rideId = response.notification.request.content.data?.rideId;
+        if (rideId) {
+          router.navigate({
+            pathname: "/",
+            params: { incomingRideId: String(rideId) },
+          });
+        }
+      },
+    );
+
+    return () => {
+      foregroundSub.remove();
+      backgroundSub.remove();
+    };
+  }, []);
 
   if (!loaded) return null;
 
   return (
     <GestureHandlerRootView style={tw`flex-1`}>
       <BottomSheetModalProvider>
-        <Drawer>
-          <Drawer.Screen
-            name="index"
-            options={{
-              drawerLabel: "Home",
-              title: "Home",
-            }}
-          />
+        <Drawer
+          screenOptions={{
+            headerTransparent: true,
+            headerStyle: { backgroundColor: "transparent" },
+            headerShadowVisible: false,
+            headerTitle: "",
+            headerLeft: () => <HeaderMenuButton />,
+            drawerStyle: { backgroundColor: Colors.background },
+            drawerActiveTintColor: Colors.textPrimary,
+            drawerActiveBackgroundColor: Colors.brand,
+            drawerInactiveTintColor: "#8E8E93",
+          }}
+        >
+          <Drawer.Screen name="index" options={{ drawerLabel: "Map" }} />
           <Drawer.Screen
             name="test-mode"
-            options={{
-              drawerLabel: "Test Mode",
-              title: "Test Mode",
-            }}
+            options={{ drawerLabel: "Developer Hub" }}
           />
           <Drawer.Screen
             name="+not-found"
-            options={{
-              drawerItemStyle: { display: "none" },
-            }}
+            options={{ drawerItemStyle: { display: "none" } }}
           />
         </Drawer>
       </BottomSheetModalProvider>

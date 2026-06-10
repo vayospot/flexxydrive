@@ -1,59 +1,75 @@
-import { useState } from "react";
-import { View } from "react-native";
 import { MapBackground } from "@/components/MapBackground";
-import { RideTakeoverSheet } from "@/features/ride-takeover/RideTakeoverSheet";
 import { CounterOfferSheet } from "@/features/ride-takeover/CounterOfferSheet";
-import { CounterOfferPayload } from "@/types/ride.types";
-import { MOCK_RIDE } from "@/services/mockRide";
+import { RideTakeoverSheet } from "@/features/ride-takeover/RideTakeoverSheet";
 import tw from "@/lib/tailwind";
+import { RideStore } from "@/services/rideSimulationService";
+import { CounterOfferPayload, RideRequestPayload } from "@/types/ride.types";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { View } from "react-native";
 
 export default function Index() {
-  const [sheetVisible, setSheetVisible] = useState(true);
+  const router = useRouter();
+  const { incomingRideId } = useLocalSearchParams<{ incomingRideId: string }>();
+
+  const [ride, setRide] = useState<RideRequestPayload | null>(null);
+  const [sheetVisible, setSheetVisible] = useState(false);
   const [counterOfferVisible, setCounterOfferVisible] = useState(false);
 
-  const handleAccept = () => {
-    setSheetVisible(false);
-  };
+  useEffect(() => {
+    if (incomingRideId) {
+      // Fetch the dynamically generated ride from the Memory Store
+      const storedRide = RideStore.getRide();
 
-  const handleDecline = () => {
-    setSheetVisible(false);
-  };
+      if (storedRide && storedRide.id === incomingRideId) {
+        setRide(storedRide);
+        setSheetVisible(true);
+      }
 
-  const handleCounterOffer = () => {
-    setCounterOfferVisible(true);
-  };
+      // Clean the URL param so it doesn't re-trigger
+      router.setParams({ incomingRideId: "" });
+    }
+  }, [incomingRideId]);
 
-  const handleCounterOfferDismiss = () => {
-    setCounterOfferVisible(false);
-  };
+  const handleAccept = () => setSheetVisible(false);
+  const handleDecline = () => setSheetVisible(false);
+
+  const handleCounterOffer = () => setCounterOfferVisible(true);
+  const handleCounterOfferDismiss = () => setCounterOfferVisible(false);
 
   const handleCounterOfferSubmit = (payload: CounterOfferPayload) => {
-    setCounterOfferVisible(false);
-    // TODO: send counter offer to backend
     console.log("Counter offer submitted:", payload);
+    setCounterOfferVisible(false);
+    setSheetVisible(false);
   };
 
   return (
-    <View style={tw`flex-1`}>
+    <View style={tw`flex-1 bg-black`}>
       <MapBackground
-        pickupCoords={{ latitude: 6.5244, longitude: 3.3792 }}
-        dropoffCoords={{ latitude: 6.5814, longitude: 3.3415 }}
+        pickupCoords={ride?.pickup.coordinates}
+        dropoffCoords={ride?.dropoff.coordinates}
       />
-      <RideTakeoverSheet
-        ride={MOCK_RIDE}
-        visible={sheetVisible}
-        onAccept={handleAccept}
-        onDecline={handleDecline}
-        onCounterOffer={handleCounterOffer}
-      />
-      <CounterOfferSheet
-        visible={counterOfferVisible}
-        originalFare={MOCK_RIDE.fare}
-        currency={MOCK_RIDE.currency}
-        rideId={MOCK_RIDE.id}
-        onDismiss={handleCounterOfferDismiss}
-        onSubmit={handleCounterOfferSubmit}
-      />
+
+      {ride && (
+        <RideTakeoverSheet
+          ride={ride}
+          visible={sheetVisible}
+          onAccept={handleAccept}
+          onDecline={handleDecline}
+          onCounterOffer={handleCounterOffer}
+        />
+      )}
+
+      {ride && (
+        <CounterOfferSheet
+          visible={counterOfferVisible}
+          originalFare={ride.fare}
+          currency={ride.currency}
+          rideId={ride.id}
+          onDismiss={handleCounterOfferDismiss}
+          onSubmit={handleCounterOfferSubmit}
+        />
+      )}
     </View>
   );
 }
